@@ -22,7 +22,7 @@
   <!-- GM 工具条（玩法内也可用控制台 __GM） -->
   <div id="gmbar">
     GM: <input id="gmcoins" placeholder="金币" size="6" />
-    <button onclick="try{__GM.coins(window.__realDoc.getElementById('gmcoins').value)}catch(e){}">Set</button>
+    <button onclick="try{__GM.coins((window.__nativeGetById||window.__realDoc.getElementById).call(window.__realDoc,'gmcoins').value)}catch(e){}">Set</button>
     <button onclick="try{__GM.on()}catch(e){}">GM ON</button>
     <button onclick="try{__GM.off()}catch(e){}">GM OFF</button>
     <button onclick="try{console.log(__GM.dump())}catch(e){}">Dump</button>

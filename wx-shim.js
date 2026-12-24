@@ -71,6 +71,9 @@
   // 锁定原生 DOM 工厂（后续 window.document 可能被引擎替换成轻量垫片）
   var nativeCreateElement = Document.prototype.createElement.bind(REAL_DOC);
   var nativeGetElementById = Document.prototype.getElementById.bind(REAL_DOC);
+  // adapter 会把真实 document 上的 getElementById 换成假实现（只认 canvas）；
+  // 页面里的 DOM 操作要拿到原生版本，这里暴露给 index.html 使用。
+  window.__nativeGetById = nativeGetElementById;
 
   var canvas = nativeGetElementById("GameCanvas");
   if (canvas) {
@@ -110,19 +113,34 @@
   }
 
   var touchHandlers = { start: [], move: [], end: [], cancel: [] };
+  function touchPointOf(ev) {
+    // 原生 TouchEvent 没有 clientX/clientY，坐标在 touches/changedTouches 里；
+    // 鼠标事件（mousedown/mousemove/mouseup）才有 ev.clientX。
+    var src = ev;
+    if (ev.changedTouches && ev.changedTouches.length) src = ev.changedTouches[0];
+    else if (ev.touches && ev.touches.length) src = ev.touches[0];
+    var x = src.clientX;
+    if (typeof x !== "number") x = src.pageX;
+    var y = src.clientY;
+    if (typeof y !== "number") y = src.pageY;
+    return { x: x || 0, y: y || 0 };
+  }
   function bindTouch(type, key) {
-    canvas.addEventListener(
+    // 锁定原生 addEventListener（adapter 会覆盖 canvas.addEventListener）
+    EventTarget.prototype.addEventListener.call(
+      canvas,
       type,
       function (ev) {
         ev.preventDefault();
+        var pt = touchPointOf(ev);
         var t = {
           identifier: 1,
-          pageX: ev.clientX,
-          pageY: ev.clientY,
-          clientX: ev.clientX,
-          clientY: ev.clientY,
-          screenX: ev.clientX,
-          screenY: ev.clientY,
+          pageX: pt.x,
+          pageY: pt.y,
+          clientX: pt.x,
+          clientY: pt.y,
+          screenX: pt.x,
+          screenY: pt.y,
           force: 1,
         };
         var evt = { touches: [t], changedTouches: [t], timeStamp: performance.now ? performance.now() : Date.now() };
