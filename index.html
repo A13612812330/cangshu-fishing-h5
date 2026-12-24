@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>仓鼠钓鱼日记 · H5</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #10151c; overflow: hidden; }
+    #GameCanvas { display: block; width: 100%; height: 100%; background: #000; touch-action: none; }
+    #bootmsg { position: fixed; left: 0; right: 0; top: 12%; text-align: center; color: #cfe3ff;
+      font: 14px/1.7 "Microsoft YaHei", sans-serif; white-space: pre-line; z-index: 10; }
+    #gmbar { position: fixed; left: 8px; bottom: 8px; z-index: 99; font: 12px/1.6 monospace; color: #cfe3ff;
+      background: rgba(0, 0, 0, 0.45); padding: 4px 6px; border-radius: 4px; }
+    #gmbar input { width: 90px; }
+    #gmbar button { margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="GameCanvas"></canvas>
+  <div id="bootmsg">加载中…</div>
+
+  <!-- GM 工具条（玩法内也可用控制台 __GM） -->
+  <div id="gmbar">
+    GM: <input id="gmcoins" placeholder="金币" size="6" />
+    <button onclick="try{__GM.coins(window.__realDoc.getElementById('gmcoins').value)}catch(e){}">Set</button>
+    <button onclick="try{__GM.on()}catch(e){}">GM ON</button>
+    <button onclick="try{__GM.off()}catch(e){}">GM OFF</button>
+    <button onclick="try{console.log(__GM.dump())}catch(e){}">Dump</button>
+  </div>
+
+  <script>
+    // 让游戏保留 console 输出（否则启动时会静默 console.log/warn）
+    window.__KEEP_CONSOLE = true;
+    // web-adapter 会把 window.document 换成内部轻量 DOM 垫片，这里先保存真实 DOM 引用
+    window.__realDoc = document;
+    window.__bootmsg = document.getElementById("bootmsg");
+    window.__setBoot = function (t) {
+      if (window.__bootmsg) {
+        window.__bootmsg.textContent = t;
+        window.__bootmsg.style.display = t ? "block" : "none";
+      }
+    };
+    window.addEventListener("error", function (e) {
+      // 只显示致命错误，常规 console 警告不盖画面
+      console.error("[h5] error", e.message, e.filename, e.lineno);
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      console.error("[h5] unhandledrejection", e.reason && (e.reason.message || e.reason));
+    });
+  </script>
+  <script src="./define-require-shim.js"></script>
+  <script src="./wx-shim.js"></script>
+  <script src="./wx-fs-shim.js"></script>
+  <script src="./fs_preload.js"></script>
+  <script src="./__plugin__/plugin_engine.js"></script>
+  <!-- 主包（内含 SystemJS/define 注册）：先执行完它，System 才会存在 -->
+  <script src="./game.js"></script>
+  <script>
+    try {
+      require("game.js");
+      window.__setBoot("引擎启动中…");
+    } catch (e) {
+      window.__setBoot("启动失败: " + (e && e.message));
+      console.error(e);
+    }
+  </script>
+  <!-- 各分包（System.register 模块），System 已存在后加载 -->
+  <script src="./subpackages/main/game.js"></script>
+  <script src="./subpackages/internal/game.js"></script>
+  <script src="./subpackages/bundle_fish/game.js"></script>
+  <script src="./subpackages/bundle_gear/game.js"></script>
+  <script src="./subpackages/bundle_maps/game.js"></script>
+  <script>
+    // 首次加载需要载入引擎(4MB)+游戏(10MB+)，给一个“还在加载”的提示，避免误以为无响应
+    setTimeout(function () {
+      if (window.__bootmsg && window.__bootmsg.textContent === "加载中…") {
+        window.__setBoot("加载中…（首次约 10-20 秒，请稍候）");
+      }
+    }, 2500);
+    // 启动成功后隐藏加载提示（引导/加载页会接管画面）
+    setTimeout(function () {
+      if (window.cc && cc.director && cc.director.getScene && cc.director.getScene()) window.__setBoot("");
+    }, 6000);
+    // 保险：15 秒后无论如何隐藏
+    setTimeout(function () { window.__setBoot(""); }, 15000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+ "deviceOrientation": "portrait",
+ "openDataContext": "openDataContext/",
+ "networkTimeout": {
+  "request": 5000,
+  "connectSocket": 5000,
+  "uploadFile": 5000,
+  "downloadFile": 500000
+ },
+ "subContext": "openDataContext/",
+ "subPackages": [
+  {
+   "name": "internal",
+   "root": "/subpackages/internal/"
+  },
+  {
+   "name": "main",
+   "root": "/subpackages/main/"
+  },
+  {
+   "name": "bundle_gear",
+   "root": "/subpackages/bundle_gear/"
+  },
+  {
+   "name": "bundle_fish",
+   "root": "/subpackages/bundle_fish/"
+  },
+  {
+   "name": "bundle_maps",
+   "root": "/subpackages/bundle_maps/"
+  }
+ ],
+ "gamePlugins": {
+  "cocos": {
+   "version": "3.8.8",
+   "provider": "wx0446ba2621dda60a"
+  }
+ }
+}

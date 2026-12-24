@@ -1,0 +1,8 @@
+
+	define("subpackages/bundle_maps/index.js", function(require, module, exports){ 			
+System.register("chunks:///_virtual/bundle_maps",[],function(){return{execute:function(){}}});System.register("virtual:///prerequisite-imports/bundle_maps",["chunks:///_virtual/bundle_maps"],function(e,t){return{setters:[function(t){var u={};for(var n in t)"default"!==n&&"__esModule"!==n&&(u[n]=t[n]);e(u)}],execute:function(){}}}); 
+ 			});
+ 		var global = (function () { return this })();	if (!global && typeof GameGlobal !== 'undefined') global = GameGlobal;	var pluginInfoMap = {};	;	global.requirePlugin = global.requirePlugin || function(path) {		    var position = path.indexOf('/');    		var alias = '';    		var pagePath = '';    		if (position !== -1) {    		    alias = path.substr(0, position);    		    pagePath = path.substr(position + 1, path.length);    		}    		else {    		    alias = path;    		}    		if (pluginInfoMap.hasOwnProperty(alias)) {    		    var realPath = '';    		    if (pagePath.length === 0) {    		        realPath =  '__plugin__/' + pluginInfoMap[alias].appid;    		        return require(realPath);    		    } else {    		        realPath = '__plugin__/' + pluginInfoMap[alias].appid + '/' + pagePath;    		        return require(realPath);    		    }    		}    		else {    		    console.error('not found alias: ', alias);    		    throw new Error('Plugin ' + alias + ' is not defined.')    		}	};	define("subpackages/bundle_maps/game.js", function(require, module, exports){ 			
+require("./index.js"); 
+ 			}); 	require("subpackages/bundle_maps/game.js");
+ 	
