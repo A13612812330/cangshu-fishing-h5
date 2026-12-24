@@ -123,6 +123,14 @@
     if (typeof x !== "number") x = src.pageX;
     var y = src.clientY;
     if (typeof y !== "number") y = src.pageY;
+    // 桌面“手机盒”模式：把真实视口坐标平移到虚拟竖屏坐标
+    var dv = window.__DESKTOP_VIEW;
+    if (dv) {
+      x = x - dv.offsetX;
+      y = y - dv.offsetY;
+      if (x < 0) x = 0; else if (x > dv.w) x = dv.w;
+      if (y < 0) y = 0; else if (y > dv.h) y = dv.h;
+    }
     return { x: x || 0, y: y || 0 };
   }
   function bindTouch(type, key) {
@@ -314,14 +322,18 @@
 
   var wx = {
     getSystemInfoSync: function () {
+      // 桌面/横屏时，index.html 已把 window.innerWidth/innerHeight 收敛成竖屏“手机盒”，
+      // 这里读到的就是竖屏尺寸，Cocos 会按 9:16 正常适配。
+      var winW = window.innerWidth, winH = window.innerHeight;
+      var dpr = window.devicePixelRatio || 1;
       return {
         brand: "PC",
         model: "Chrome",
-        pixelRatio: window.devicePixelRatio || 1,
-        screenWidth: window.innerWidth,
-        screenHeight: window.innerHeight,
-        windowWidth: window.innerWidth,
-        windowHeight: window.innerHeight,
+        pixelRatio: dpr,
+        screenWidth: winW,
+        screenHeight: winH,
+        windowWidth: winW,
+        windowHeight: winH,
         statusBarHeight: 0,
         language: "zh_CN",
         version: "8.0.0",
@@ -329,7 +341,7 @@
         platform: "devtools",
         fontSizeSetting: 16,
         SDKVersion: "3.18.3",
-        safeArea: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight },
+        safeArea: { left: 0, top: 0, right: winW, bottom: winH, width: winW, height: winH },
       };
     },
     getWindowInfo: function () {

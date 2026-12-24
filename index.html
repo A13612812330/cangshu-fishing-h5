@@ -13,7 +13,38 @@
       background: rgba(0, 0, 0, 0.45); padding: 4px 6px; border-radius: 4px; }
     #gmbar input { width: 90px; }
     #gmbar button { margin: 0 2px; }
+    /* 桌面/横屏：把整页做成一个居中的竖屏“手机盒”，canvas 不再铺满。
+       用媒体查询纯 CSS 实现，避免 JS 里被引擎的假 document 干扰。 */
+    @media (min-aspect-ratio: 1/1) {
+      html, body { background: #0a0e14; }
+      body { display: flex; align-items: center; justify-content: center; }
+      #GameCanvas {
+        width: auto !important;
+        height: 100vh !important;
+        aspect-ratio: 9 / 16;
+        max-width: 100vw;
+        box-shadow: 0 0 48px rgba(0, 0, 0, 0.65);
+      }
+    }
   </style>
+  <script>
+    // 必须在任何 wx-shim / 引擎脚本之前执行：把桌面/横屏浏览器的 JS 视口收敛成竖屏，
+    // 让 Cocos 的 FIXED_HEIGHT 适配得到正确的 9:16 比例，而不是被横向拉伸。
+    (function () {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      if (vw <= vh) return; // 手机竖屏不用管
+      // 竖屏目标：高度铺满，宽度按 9:16；与 CSS 媒体查询里 #GameCanvas 的 aspect-ratio 对齐
+      var frameH = vh;
+      var frameW = Math.round(frameH * 9 / 16);
+      var view = { w: frameW, h: frameH, realW: vw, realH: vh, offsetX: Math.round((vw - frameW) / 2), offsetY: 0 };
+      window.__DESKTOP_VIEW = view;
+      // 立即收敛 JS 视口（引擎 / wx-shim 都读 innerWidth/innerHeight）
+      try {
+        Object.defineProperty(window, 'innerWidth',  { configurable: true, get: function () { return view.w; } });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, get: function () { return view.h; } });
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <canvas id="GameCanvas"></canvas>
